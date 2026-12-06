@@ -95,6 +95,7 @@ export default async function handler(req, res) {
     }
 
     const rawAiResult = await callLLM(text, DEFAULT_SYSTEM_INSTRUCTION);
+    rawAiResult.original = text;
     const validated = validateAnalysis(rawAiResult, text);
     validated.meta.source = 'ai';
 
