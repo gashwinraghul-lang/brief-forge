@@ -13,7 +13,7 @@ export const DEFAULT_SYSTEM_INSTRUCTION =
   'For every confirmed and unclear item, copy the exact phrase from the text as the quote. ' +
   'If something is not stated, put it in missing, never in confirmed. ' +
   'Output only a single JSON object with these keys: original, confirmed, unclear, missing, vague_terms, checklist, questions. ' +
-  'Use the exact field names and types from the API contract. Example: input "We need a website for our startup, ASAP." gives confirmed: [{"item": "website for our startup", "quote": "We need a website for our startup", "category": "deliverable"}], unclear: [{"item": "deadline", "quote": "ASAP", "why": "No date given", "question": "What is the exact deadline?"}], missing: [{"decision": "target audience", "why_it_matters": "Shapes content", "question": "Who is the site for?", "blocker_rank": 2}].';
+  'Use the exact field names and types from the API contract. Example: input "We need a website for our startup, ASAP." gives confirmed: [{"item": "website for our startup", "quote": "We need a website for our startup", "category": "deliverable"}], unclear: [{"item": "deadline", "quote": "ASAP", "why": "No date given", "question": "What is the exact deadline?"}], missing: [{"decision": "target audience", "why_it_matters": "Shapes content", "question": "Who is the site for?", "blocker_rank": 2}]. Always list in missing at least these decisions that are not stated: target audience, features, content owner, deadline, budget. For each missing decision, add one matching question to questions.';
 const JSON_MODE_SUFFIX =
   'Respond only with a single JSON object matching the schema. The word JSON is required by the output format.';
 
