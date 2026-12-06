@@ -1,0 +1,17 @@
+{
+  "name": "brief-forge",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Turn vague project requests into structured, editable briefs with verified quotes and prioritized client questions.",
+  "scripts": {
+    "dev": "node server.js",
+    "test": "node tests/backend.test.js && node tests/frontend.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10"
+  }
+}

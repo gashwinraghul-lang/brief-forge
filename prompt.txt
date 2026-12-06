@@ -1,0 +1,91 @@
+PROJECT: BriefReady
+A website where a user pastes a vague project request and gets an editable draft brief that separates Confirmed, Unclear and Missing details. It must never present assumptions as facts.
+
+GOAL
+Turn one pasted request into:
+1. The original request, shown alongside the review, untouched.
+2. Items labeled Confirmed, Unclear or Missing.
+3. A deliverables checklist built ONLY from Confirmed items.
+4. A short, prioritised list of client questions (highest blocker first) that the user can copy.
+5. An editable brief. Unresolved fields show "To be confirmed".
+Out of scope: login, payments, chat, contracts, project management, integrations. The only input is pasted text.
+
+TECH STACK
+- Frontend: plain HTML, CSS, vanilla JavaScript (no framework). Single-page app.
+- Backend: one Node.js serverless function at /api/analyze.js, deployed on Vercel. It holds the Gemini API key in an environment variable. The key never reaches the browser.
+- AI: Gemini API, called with a fixed JSON response schema.
+- Validation: a custom backend check after the AI responds (see Rules).
+- Fallback: a rule-based keyword analyser that runs in the browser if the AI call fails or times out.
+- Repo: GitHub. Include README.md, .env.example, vercel.json.
+
+BACKEND RULES (/api/analyze.js)
+- Accept POST { text }. Reject empty input and input over 4,000 characters with a clear error.
+- Rate limit per IP (for example 10 requests per minute). Return 429 with a friendly message.
+- Build the Gemini prompt with the instruction: extract only what the text states. Do not infer, guess or add requirements. Quote the exact phrase for every Confirmed and Unclear item.
+- Require this JSON shape:
+{
+  "original": string,
+  "confirmed": [{ "item": string, "quote": string, "category": "deliverable|feature|content|date|constraint|responsibility" }],
+  "unclear":   [{ "item": string, "quote": string, "why": string, "question": string }],
+  "missing":   [{ "decision": string, "why_it_matters": string, "question": string, "blocker_rank": 1-5 }],
+  "vague_terms": [{ "term": string, "explanation": string }],
+  "checklist": [string],
+  "questions": [string]
+}
+- VALIDATION (critical): for every confirmed and unclear item, normalise whitespace and lowercase both sides, then check the quote is a substring of the original input. If it fails, move the item to Unclear with why = "Quote could not be verified", or drop it. Never show an unverified quote as confirmed.
+- Checklist: build it from confirmed items only. Drop any checklist line that has no confirmed source.
+- Sort questions by blocker_rank, most blocking first.
+- If Gemini returns invalid JSON, retry once, then return an error so the frontend uses the fallback.
+- Never store the submitted text. Do not log request bodies.
+
+RULE-BASED FALLBACK (in the browser)
+- Split the text into sentences. Mark a sentence as Confirmed if it contains a concrete noun phrase tied to a deliverable (page, feature, number, date, price, named tool).
+- Flag vague words (modern, simple, quick, ASAP, nice, clean, user-friendly, soon, some, etc.) as Unclear.
+- Check a fixed list of common decisions (page count, deadline, content owner, target audience, budget, design references, hosting, sign-off). Any not found go to Missing.
+- Show a banner: "Offline draft: AI analysis was unavailable."
+
+FRONTEND SCREENS
+1. Hero and input: a large textarea, a live character counter, and a "Forge brief" button. Show a "Forging..." status while the request runs.
+2. Review: three columns or tabs for Confirmed, Unclear and Missing. Each item shows its quote highlighted inside the original request. Clicking an item scrolls to and highlights its quote.
+3. Brief editor: every field is editable. Include a Copy brief button and a Copy checklist button.
+4. Client questions: checkboxes to choose questions, reorder them, edit them, and a Copy selected button.
+5. Export: "Copy as client summary" (short, polite, no internal notes) and "Copy full brief" (Markdown).
+
+DIFFERENTIATORS (build these; they are what make this stand out)
+- Ambiguity Highlighter: vague words are underlined inline in the original request. Hovering shows why the word is vague and a suggested clarifying question.
+- Completeness Score: a percentage bar, calculated as confirmed decisions divided by total decisions (confirmed + missing). Show the formula on hover so it is never a black box.
+- Scope Creep Alert: paste a second version of the request (for example, a later message from the client). The app compares the two and flags new items that are not in the confirmed list, labelled "New, not yet agreed".
+- Blocker Ladder: each question is tagged "Blocks start", "Blocks estimate" or "Nice to know", with a visual ladder.
+- Evidence view: every item links back to its exact phrase, so the user can check the AI's work at a glance.
+- Client reply preview: a short, friendly message that already contains the top questions, ready to paste into email or WhatsApp.
+- Offline-first: the fallback works without any network, so a demo never fails.
+
+DESIGN
+- Theme: deep and rich. Use these colours as CSS variables:
+  --black-cherry: #3B0A1E (base background)
+  --vermillion: #E34234 (primary action, Missing)
+  --prussian: #003153 (secondary surfaces, Unclear)
+  --gold-ink: #F4E3C1 (text on dark)
+  --confirmed: #2FBF8F (Confirmed status only)
+- Typography: a strong serif for headings (for example Fraunces or Playfair Display) and a clean sans for body (for example Inter). Load from Google Fonts with a system fallback.
+- 3D animated background: use Three.js (pinned, for example r128) from cdnjs. Render a slowly drifting field of soft, glowing, translucent 3D shapes (spheres and ribbons) lit in vermillion, prussian and black cherry, with gentle parallax on mouse move. Keep it behind the content, with low opacity behind text.
+- Performance: cap particles on mobile, pause the animation when the tab is hidden, and fall back to a static CSS gradient when prefers-reduced-motion is set.
+- Accessibility: WCAG AA contrast on all text (check the vermillion and cherry combinations), visible focus rings, keyboard navigation for every control, aria-live for the "Forging..." status, and labels on every input.
+- Responsive: works at 360px wide and on desktop.
+- Micro-interaction: the "Forge brief" button shows a hammer-strike animation and the three status labels fade in one by one.
+
+TESTING (do this before finishing)
+Test these inputs and confirm the output is correct:
+- "We need a website for our startup, ASAP."
+- "Build a modern website quickly."
+- A complete request with page count, deadline, content owner and budget. Completeness should be high.
+- An empty input, and an input over 4,000 characters.
+- A simulated Gemini failure. The fallback must run and the banner must show.
+- A quote that does not appear in the input. It must not be shown as Confirmed.
+
+DELIVERABLES
+- Working site deployed on Vercel, with a link.
+- README: setup, env variables, how validation works, how the fallback works.
+- A short demo script with 3 example requests.
+
+Build the core workflow first (input, AI, validation, review, copy). Then add the differentiators. Then polish the design.

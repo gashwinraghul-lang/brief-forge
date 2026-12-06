@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brief Forge — Turn Vague Requests into Verified Briefs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <svg class="brand-icon" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+          <path
+            d="M4 18h20l4-4H14l-2-4H4v8zm4 2v5h12v-5H8zm-2 7h16v2H6v-2z"
+            fill="currentColor"
+          />
+        </svg>
+        <div>
+          <span class="wordmark">Brief Forge</span>
+          <p class="tagline">Confirmed facts only. Never assumptions.</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="copy-client-summary-btn" type="button" class="btn btn-secondary">
+          Copy client summary
+        </button>
+        <button id="copy-full-brief-btn" type="button" class="btn btn-primary">
+          Copy full brief
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- 1. INPUT SCREEN -->
+    <section class="panel input-panel" aria-labelledby="input-heading">
+      <div class="section-head">
+        <div>
+          <h1 id="input-heading">Paste a client request</h1>
+          <p class="muted">
+            Paste an email, Slack message, or chat thread. Brief Forge separates what is
+            confirmed from what is vague or missing—quoting exact phrases only.
+          </p>
+        </div>
+        <div class="example-actions">
+          <button id="example-vague-btn" type="button" class="btn btn-ghost">
+            Try vague example
+          </button>
+          <button id="example-half-btn" type="button" class="btn btn-ghost">
+            Try half-complete example
+          </button>
+        </div>
+      </div>
+
+      <label for="request-input" class="sr-only">Project request text</label>
+      <textarea
+        id="request-input"
+        rows="6"
+        maxlength="4500"
+        placeholder="e.g. We need a website for our startup, ASAP."
+      ></textarea>
+
+      <div class="input-footer">
+        <span id="char-counter" class="char-counter">0 / 4000</span>
+        <div class="forge-controls">
+          <p id="status-line" class="status-line" aria-live="polite" role="status"></p>
+          <button id="forge-btn" type="button" class="btn btn-primary btn-forge">
+            <svg class="hammer-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <path
+                d="M14.7 3.3l6 6-2.1 2.1-1.9-1.9-8.8 8.8-2.8-2.8 8.8-8.8-1.9-1.9 2.7-1.5z"
+                fill="currentColor"
+              />
+            </svg>
+            <span>Forge brief</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="fallback-banner" class="fallback-banner" role="alert" hidden></div>
+
+      <!-- Recent Briefs (localStorage only) -->
+      <details class="history-drawer">
+        <summary>Recent briefs (saved locally in this browser)</summary>
+        <div class="history-header">
+          <span class="muted">Last 5 analyses—nothing is stored on the server.</span>
+          <button id="clear-history-btn" type="button" class="btn btn-ghost btn-sm">
+            Clear history
+          </button>
+        </div>
+        <div id="history-list" class="history-list"></div>
+      </details>
+    </section>
+
+    <!-- WORKSPACE RESULTS -->
+    <div id="results-workspace" hidden>
+      <!-- COMPLETENESS SCORE -->
+      <section class="panel completeness-panel" aria-labelledby="completeness-heading">
+        <div class="completeness-head">
+          <div>
+            <h2 id="completeness-heading">Completeness Score</h2>
+            <p class="muted">Ratio of confirmed concrete items vs. unresolved decisions.</p>
+          </div>
+          <div class="completeness-stat">
+            <span id="completeness-label" class="completeness-pct">0% complete</span>
+            <span class="formula-tip" tabindex="0" aria-describedby="completeness-formula">
+              Formula?
+              <span id="completeness-formula" class="formula-popover" role="tooltip">
+                confirmed / (confirmed + missing)
+              </span>
+            </span>
+          </div>
+        </div>
+        <div class="progress-track">
+          <div
+            id="completeness-bar"
+            class="progress-fill"
+            role="progressbar"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+          ></div>
+        </div>
+      </section>
+
+      <!-- 2. REVIEW: ORIGINAL + 3 COLUMNS -->
+      <section class="panel review-panel" aria-labelledby="review-heading">
+        <div class="section-head">
+          <div>
+            <h2 id="review-heading">Evidence &amp; Scope Review</h2>
+            <p class="muted">
+              Click any item to locate its exact quote. Hover or focus underlined vague words to see why they block scoping.
+            </p>
+          </div>
+        </div>
+
+        <div class="review-layout">
+          <aside class="original-pane" aria-labelledby="original-heading">
+            <h3 id="original-heading">Original Request</h3>
+            <div id="original-display" class="original-display"></div>
+          </aside>
+
+          <div id="review-columns" class="review-columns">
+            <div class="review-col col-confirmed">
+              <div class="col-head">
+                <h3>Confirmed</h3>
+                <span id="confirmed-count" class="count-pill count-confirmed">0</span>
+              </div>
+              <div id="confirmed-list" class="card-stack"></div>
+            </div>
+
+            <div class="review-col col-unclear">
+              <div class="col-head">
+                <h3>Unclear</h3>
+                <span id="unclear-count" class="count-pill count-unclear">0</span>
+              </div>
+              <div id="unclear-list" class="card-stack"></div>
+            </div>
+
+            <div class="review-col col-missing">
+              <div class="col-head">
+                <h3>Missing</h3>
+                <span id="missing-count" class="count-pill count-missing">0</span>
+              </div>
+              <div id="missing-list" class="card-stack"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. BRIEF EDITOR & CHECKLIST -->
+      <section class="panel editor-panel" aria-labelledby="editor-heading">
+        <div class="section-head">
+          <div>
+            <h2 id="editor-heading">Editable Brief &amp; Deliverables Checklist</h2>
+            <p class="muted">
+              Every unresolved field is marked "To be confirmed". The checklist only includes Confirmed items.
+            </p>
+          </div>
+          <div class="section-actions">
+            <button id="copy-checklist-btn" type="button" class="btn btn-secondary">
+              Copy checklist
+            </button>
+            <button id="copy-brief-btn" type="button" class="btn btn-primary">
+              Copy brief (Markdown)
+            </button>
+          </div>
+        </div>
+
+        <div class="editor-grid">
+          <form id="brief-editor-form" class="brief-form" onsubmit="return false;">
+            <div class="field-group">
+              <label for="brief-title">Project Title</label>
+              <input id="brief-title" type="text" data-brief-field="title" />
+            </div>
+            <div class="field-group">
+              <label for="brief-summary">Summary</label>
+              <textarea id="brief-summary" rows="2" data-brief-field="summary"></textarea>
+            </div>
+            <div class="field-row">
+              <div class="field-group">
+                <label for="brief-deliverables">Deliverables</label>
+                <input id="brief-deliverables" type="text" data-brief-field="deliverables" />
+              </div>
+              <div class="field-group">
+                <label for="brief-features">Features</label>
+                <input id="brief-features" type="text" data-brief-field="features" />
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field-group">
+                <label for="brief-timeline">Target Timeline</label>
+                <input id="brief-timeline" type="text" data-brief-field="timeline" />
+              </div>
+              <div class="field-group">
+                <label for="brief-budget">Budget</label>
+                <input id="brief-budget" type="text" data-brief-field="budget" />
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field-group">
+                <label for="brief-content-owner">Content Owner</label>
+                <input id="brief-content-owner" type="text" data-brief-field="contentOwner" />
+              </div>
+              <div class="field-group">
+                <label for="brief-audience">Target Audience</label>
+                <input id="brief-audience" type="text" data-brief-field="audience" />
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field-group">
+                <label for="brief-hosting">Hosting &amp; Platform</label>
+                <input id="brief-hosting" type="text" data-brief-field="hosting" />
+              </div>
+              <div class="field-group">
+                <label for="brief-signoff">Sign-off Process</label>
+                <input id="brief-signoff" type="text" data-brief-field="signOff" />
+              </div>
+            </div>
+            <div class="field-group">
+              <label for="brief-notes">Internal Notes (excluded from client summary)</label>
+              <textarea id="brief-notes" rows="2" data-brief-field="notes" placeholder="Optional internal notes..."></textarea>
+            </div>
+          </form>
+
+          <div class="checklist-pane">
+            <h3>Deliverables Checklist (Confirmed Only)</h3>
+            <div id="brief-checklist" class="checklist-stack"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. CLIENT QUESTIONS (BLOCKER LADDER) & REPLY PREVIEW -->
+      <section class="panel questions-panel" aria-labelledby="questions-heading">
+        <div class="section-head">
+          <div>
+            <h2 id="questions-heading">Prioritised Client Questions (Blocker Ladder)</h2>
+            <p class="muted">
+              Ordered most-blocking first. Check, reorder, or edit inline before copying.
+            </p>
+          </div>
+          <button id="copy-selected-questions-btn" type="button" class="btn btn-primary">
+            Copy selected
+          </button>
+        </div>
+
+        <div class="questions-grid">
+          <div id="questions-list" class="questions-list"></div>
+
+          <aside class="reply-preview-pane" aria-labelledby="reply-preview-heading">
+            <div class="reply-head">
+              <h3 id="reply-preview-heading">Client Reply Preview</h3>
+              <button id="copy-reply-preview-btn" type="button" class="btn btn-secondary btn-sm">
+                Copy reply
+              </button>
+            </div>
+            <p class="muted">Polite, client-ready message with your selected questions.</p>
+            <pre id="client-reply-preview" class="reply-preview-box"></pre>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 5. SCOPE CREEP ALERT -->
+      <section class="panel scope-panel" aria-labelledby="scope-heading">
+        <div class="section-head">
+          <div>
+            <h2 id="scope-heading">Scope Creep Alert</h2>
+            <p class="muted">
+              Paste a later follow-up message from the client to flag requests not in the confirmed brief. Runs locally—no extra API call.
+            </p>
+          </div>
+        </div>
+
+        <label for="scope-later-input" class="sr-only">Later client message</label>
+        <textarea
+          id="scope-later-input"
+          rows="3"
+          placeholder="e.g. Also can we add a member login portal, Stripe subscriptions, and a blog?"
+        ></textarea>
+        <div class="scope-actions">
+          <button id="compare-scope-btn" type="button" class="btn btn-secondary">
+            Check for scope creep
+          </button>
+        </div>
+        <div id="scope-results" class="scope-results"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer container">
+    <p>Brief Forge · Quotes verified against original input · Nothing stored on server</p>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>
+
