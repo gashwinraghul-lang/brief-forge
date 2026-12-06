@@ -298,19 +298,19 @@ export function validateAnalysis(raw, originalText) {
 
   vague_terms.sort((a, b) => a.start - b.start);
 
-  // Checklist: keep only lines corresponding to verified confirmed items
-  const checklist = [];
-  for (const line of rawChecklist) {
-    if (typeof line !== 'string') continue;
-    const trimmed = line.trim();
-    if (!trimmed) continue;
-    if (checklistMatchesConfirmed(trimmed, confirmed)) {
-      checklist.push(trimmed);
-    }
-  }
+   // Checklist: built from verified confirmed items only
+  const checklist = confirmed.map((c) => c.item);
 
-  // Questions: sort by blocker_rank ascending, derive tag
-  const questions = rawQuestions
+   // Questions: from the AI's questions, missing decisions and unclear items
+  const fromMissing = missing.map((m) => ({
+    text: m.question,
+    blocker_rank: m.blocker_rank,
+  }));
+  const fromUnclear = unclear.map((u) => ({
+    text: u.question,
+    blocker_rank: 3,
+  }));
+  const questions = [...rawQuestions, ...fromMissing, ...fromUnclear]
     .filter((q) => q && typeof q === 'object' && String(q.text || '').trim())
     .map((q) => {
       const blocker_rank = clampRank(q.blocker_rank);
@@ -322,7 +322,7 @@ export function validateAnalysis(raw, originalText) {
     })
     .sort((a, b) => a.blocker_rank - b.blocker_rank);
 
-  return {
+      return {
     original,
     confirmed,
     unclear,
@@ -339,4 +339,3 @@ export function validateAnalysis(raw, originalText) {
     },
   };
 }
-
