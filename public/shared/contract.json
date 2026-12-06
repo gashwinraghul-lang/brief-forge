@@ -1,0 +1,194 @@
+{
+  "MAX_INPUT_CHARS": 4000,
+  "RATE_LIMIT": {
+    "windowMs": 60000,
+    "maxRequests": 10
+  },
+  "VAGUE_TERMS": [
+    {
+      "term": "modern",
+      "explanation": "Subjective aesthetic term; could mean minimalist SaaS, bold editorial, dark mode, or something else.",
+      "question": "Can you share 2–3 websites whose look and feel you consider 'modern'?"
+    },
+    {
+      "term": "simple",
+      "explanation": "Unclear whether 'simple' refers to visual design, reduced feature scope, or ease of maintenance.",
+      "question": "When you say 'simple', do you mean minimal visual layout, fewer features, or a single-page site?"
+    },
+    {
+      "term": "quick",
+      "explanation": "Gives no concrete timeline or target launch date.",
+      "question": "What exact date or week do you need this launched by?"
+    },
+    {
+      "term": "quickly",
+      "explanation": "Gives no concrete timeline or target launch date.",
+      "question": "What exact date or week do you need this launched by?"
+    },
+    {
+      "term": "asap",
+      "explanation": "'ASAP' is not a calendar date and hides whether there is a hard external deadline.",
+      "question": "Is there a specific event or hard deadline driving the 'ASAP' timeline?"
+    },
+    {
+      "term": "clean",
+      "explanation": "Subjective visual preference without concrete layout or typography references.",
+      "question": "What existing sites or brand materials capture the 'clean' look you have in mind?"
+    },
+    {
+      "term": "user-friendly",
+      "explanation": "Every product aims to be user-friendly; this doesn't specify key user flows or accessibility needs.",
+      "question": "Which top 2–3 actions must visitors be able to complete effortlessly?"
+    },
+    {
+      "term": "soon",
+      "explanation": "Open-ended timeframe; could mean days, weeks, or next quarter.",
+      "question": "What target launch date should we plan around?"
+    },
+    {
+      "term": "nice",
+      "explanation": "Subjective quality descriptor with no measurable criteria.",
+      "question": "What specific visual or functional qualities matter most to you?"
+    },
+    {
+      "term": "fast",
+      "explanation": "Ambiguous between delivery speed and page-load performance.",
+      "question": "Do you mean a fast turnaround time, fast page performance, or both?"
+    },
+    {
+      "term": "cheap",
+      "explanation": "Signals budget sensitivity without stating a budget range.",
+      "question": "What budget range are you working within for this project?"
+    },
+    {
+      "term": "affordable",
+      "explanation": "Signals budget sensitivity without stating an actual number or range.",
+      "question": "What budget range are you targeting?"
+    },
+    {
+      "term": "basic",
+      "explanation": "Does not define which features are included vs. excluded.",
+      "question": "Which exact pages or features are must-haves in this initial version?"
+    },
+    {
+      "term": "sleek",
+      "explanation": "Subjective visual style term without reference examples.",
+      "question": "Do you have 2–3 design references that feel 'sleek' to you?"
+    },
+    {
+      "term": "minimal",
+      "explanation": "Could refer to visual whitespace or minimal feature scope.",
+      "question": "Does 'minimal' refer to the visual style, the number of pages/features, or both?"
+    },
+    {
+      "term": "intuitive",
+      "explanation": "Subjective usability goal without defining the target user or core task.",
+      "question": "Who is the primary user, and what is the main task they need to accomplish?"
+    },
+    {
+      "term": "professional",
+      "explanation": "Broad tone descriptor that varies by industry and audience.",
+      "question": "How would you describe your brand tone (e.g., corporate, friendly, technical, luxury)?"
+    },
+    {
+      "term": "scalable",
+      "explanation": "Unclear whether this means traffic capacity, future feature expansion, or multi-editor CMS.",
+      "question": "What future growth or additional features do you anticipate in the next 6–12 months?"
+    },
+    {
+      "term": "flexible",
+      "explanation": "Unclear what needs to change easily—content, layout, pricing, or integrations.",
+      "question": "Which parts of the site will your team need to update or reconfigure frequently?"
+    },
+    {
+      "term": "etc",
+      "explanation": "Open-ended list hides unstated requirements that can expand scope.",
+      "question": "Can you list all remaining items implied by 'etc.' so nothing is missed?"
+    },
+    {
+      "term": "around",
+      "explanation": "Approximate figure or date introduces ambiguity in estimates and scheduling.",
+      "question": "Can we lock in a firm number or range for planning?"
+    },
+    {
+      "term": "roughly",
+      "explanation": "Approximate figure leaves scope or budget open to interpretation.",
+      "question": "Can we confirm the exact figure or upper limit?"
+    }
+  ],
+  "DECISIONS": [
+    {
+      "id": "deadline",
+      "decision": "Target deadline / launch date",
+      "why_it_matters": "Determines sprint scheduling, scope trade-offs, and resource availability.",
+      "question": "What is your target launch date, and is it tied to a fixed external milestone?",
+      "blocker_rank": 1,
+      "keywords": ["deadline", "launch", "due", "by ", "q1", "q2", "q3", "q4", "january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december", "week", "weeks", "month", "months"]
+    },
+    {
+      "id": "budget",
+      "decision": "Budget range",
+      "why_it_matters": "Shapes technical approach, custom vs. template work, and what fits in phase 1.",
+      "question": "What budget range is allocated for this project?",
+      "blocker_rank": 1,
+      "keywords": ["budget", "$", "€", "£", "usd", "eur", "gbp", "inr", "price", "cost", "spend", "funding"]
+    },
+    {
+      "id": "page_count",
+      "decision": "Page count & site structure",
+      "why_it_matters": "Directly drives design, development, and QA effort.",
+      "question": "How many pages or key screens do you need (e.g., Home, About, Pricing, Contact)?",
+      "blocker_rank": 2,
+      "keywords": ["page", "pages", "screen", "screens", "section", "sections", "landing page", "home", "about", "contact", "pricing", "sitemap"]
+    },
+    {
+      "id": "content_owner",
+      "decision": "Content & asset ownership",
+      "why_it_matters": "Waiting on copy, photos, or brand assets is the #1 cause of project delays.",
+      "question": "Who will write the copy and provide logos, images, or product media—and when will they be ready?",
+      "blocker_rank": 2,
+      "keywords": ["copy", "content", "copywriter", "text", "photo", "photos", "image", "images", "video", "assets", "brand kit", "write"]
+    },
+    {
+      "id": "features",
+      "decision": "Core functional features",
+      "why_it_matters": "Interactive features (forms, auth, CMS, payments, integrations) significantly change architecture.",
+      "question": "Which functional features are required for launch (e.g., contact form, CMS/blog, user accounts, payments)?",
+      "blocker_rank": 2,
+      "keywords": ["form", "contact form", "login", "auth", "signup", "blog", "cms", "cart", "checkout", "payment", "stripe", "search", "booking", "calendar", "dashboard", "analytics", "newsletter", "api"]
+    },
+    {
+      "id": "target_audience",
+      "decision": "Target audience",
+      "why_it_matters": "Guides messaging, visual hierarchy, and conversion flow.",
+      "question": "Who is the primary target audience, and what action do you want them to take on the site?",
+      "blocker_rank": 3,
+      "keywords": ["audience", "users", "customers", "b2b", "b2c", "clients", "buyers", "visitors", "founders", "developers", "students", "patients"]
+    },
+    {
+      "id": "hosting",
+      "decision": "Hosting, domain & tech stack",
+      "why_it_matters": "Determines deployment setup, ongoing maintenance, and handoff requirements.",
+      "question": "Do you already have a domain and preferred hosting/platform (e.g., Vercel, Webflow, WordPress), or should we recommend one?",
+      "blocker_rank": 4,
+      "keywords": ["host", "hosting", "domain", "dns", "vercel", "netlify", "aws", "wordpress", "webflow", "shopify", "squarespace", "wix", "server", "deploy"]
+    },
+    {
+      "id": "sign_off",
+      "decision": "Stakeholder & sign-off process",
+      "why_it_matters": "Prevents late-stage rework by clarifying who approves milestones.",
+      "question": "Who has final sign-off on design and launch, and how many review rounds do you expect?",
+      "blocker_rank": 4,
+      "keywords": ["approve", "approval", "sign-off", "sign off", "stakeholder", "decision maker", "review", "founder", "ceo", "board"]
+    },
+    {
+      "id": "design_references",
+      "decision": "Design references & brand guidelines",
+      "why_it_matters": "Aligns visual direction early before time is spent on mockups.",
+      "question": "Do you have existing brand guidelines (logo, colors, fonts) or 2–3 reference websites you like?",
+      "blocker_rank": 5,
+      "keywords": ["reference", "references", "inspiration", "example", "examples", "brand guide", "guidelines", "figma", "logo", "colors", "palette", "font", "typography"]
+    }
+  ]
+}
+
