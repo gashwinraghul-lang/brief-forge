@@ -320,7 +320,8 @@ export function validateAnalysis(raw, originalText) {
         tag: deriveQuestionTag(blocker_rank),
       };
     })
-    .sort((a, b) => a.blocker_rank - b.blocker_rank);
+        .filter((q, i, arr) => arr.findIndex((x) => x.text.toLowerCase() === q.text.toLowerCase()) === i)
+        .sort((a, b) => a.blocker_rank - b.blocker_rank);
 
       return {
     original,
