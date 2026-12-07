@@ -840,3 +840,31 @@ input[type="text"]:focus {
   }
 }
 
+
+/* Make the checklist visible */
+#brief-checklist {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+#brief-checklist .checklist-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+#brief-checklist .checklist-box {
+  color: var(--gold-ink, #F4E3C1);
+  font-size: 1.1rem;
+}
+#brief-checklist input {
+  display: block;
+  width: 100%;
+  min-height: 36px;
+  color: var(--gold-ink, #F4E3C1) !important;
+  background: rgba(0, 0, 0, 0.25) !important;
+  border: 1px solid rgba(244, 227, 193, 0.35);
+  border-radius: 6px;
+  padding: 6px 10px;
+  opacity: 1 !important;
+}
