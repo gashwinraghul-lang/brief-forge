@@ -161,7 +161,7 @@ function renderReviewColumns(state) {
     state.confirmed.forEach((item, idx) => {
       const card = el('article', 'review-card card-confirmed');
       const badgeRow = el('div', 'card-meta-row');
-      badgeRow.appendChild(el('span', 'badge badge-confirmed', item.category || 'confirmed'));
+      badgeRow.appendChild(el('span', 'badge badge-confirmed', item.item));
 
       if (item.start >= 0) {
         const locateBtn = el('button', 'btn-link locate-btn', 'Locate quote');
