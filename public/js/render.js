@@ -269,12 +269,10 @@ function renderReviewColumns(state) {
         setState({ missing: next });
       });
 
-      const why = el('p', 'card-why', item.why_it_matters);
       const statusPill = el('span', 'tbc-pill', 'To be confirmed');
 
       card.appendChild(badgeRow);
       card.appendChild(input);
-      card.appendChild(why);
       card.appendChild(statusPill);
       missingList.appendChild(card);
     });
