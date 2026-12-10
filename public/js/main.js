@@ -1,3 +1,4 @@
+import { initClarify } from './clarify.js';
 import { analyzeRequest } from './api.js';
 import {
   copyText,
@@ -127,6 +128,7 @@ async function flashCopied(btn, originalLabel) {
 
 function init() {
   loadContract();
+  initClarify();
   initScene(document.getElementById('bg-canvas'));
 
   const handlers = {
