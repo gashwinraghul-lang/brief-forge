@@ -6,9 +6,9 @@ import { normalizeText } from './_lib/validate.js';
 const CLARIFY_INSTRUCTION =
   'You receive a JSON object with open_decisions (a list of decision names) and client_reply (the client\'s written answer). ' +
   'For each open decision that the client_reply clearly answers, return one answer. ' +
-  'Each answer must copy the exact words from client_reply into the quote field. Never guess or infer. ' +
-  'If the reply does not answer a decision, leave it out. ' +
-  'Output only a JSON object with one key, answers, which is an array of objects with fields decision (exactly as listed in open_decisions) and quote (exact words from client_reply).';
+  'The quote must be the shortest exact phrase from client_reply that answers the decision, at most 12 words, copied word for word. ' +
+  'Never guess or infer. If the reply does not answer a decision, leave it out. ' +
+  'Output only a JSON object with one key, answers, which is an array of objects with fields decision (exactly as listed in open_decisions) and quote.';
 
 function sendJson(res, status, payload, extraHeaders = {}) {
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
