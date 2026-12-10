@@ -8,6 +8,15 @@ const CATEGORY_FOR = {
   'deadline': 'date',
 };
 
+// Which brief editor field each decision fills
+const BRIEF_FIELD_FOR = {
+  'target audience': 'audience',
+  'features': 'features',
+  'content owner': 'contentOwner',
+  'budget': 'budget',
+  'deadline': 'timeline',
+};
+
 function setStatus(msg) {
   const el = document.getElementById('clarify-status');
   if (el) el.textContent = msg;
@@ -41,6 +50,13 @@ function applyAnswers(answers) {
     })),
   ];
 
+  // Fill the matching brief editor fields with the client's words
+  const newBrief = { ...state.brief };
+  for (const { m, hit } of resolved) {
+    const field = BRIEF_FIELD_FOR[m.decision.toLowerCase()];
+    if (field) newBrief[field] = hit.quote;
+  }
+
   const answeredQuestions = resolved.map(({ m }) => m.question);
   const questions = state.questions.filter((q) => !answeredQuestions.includes(q.text));
 
@@ -48,6 +64,7 @@ function applyAnswers(answers) {
     confirmed: newConfirmed,
     missing: stillMissing,
     questions,
+    brief: newBrief,
     checklist: newConfirmed.map((c) => c.item),
   });
   return resolved.length;
