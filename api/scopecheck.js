@@ -5,10 +5,10 @@ import { normalizeText } from './_lib/validate.js';
 
 const SCOPE_INSTRUCTION =
   'You receive a JSON object with confirmed (a list of agreed items, each with item and quote) and later (a client follow-up message). ' +
-  'Split later into separate requests, one per clause. For each request, set status to: ' +
-  '"agreed" if a confirmed item already covers it, "change" if it modifies a confirmed item, or "new" if it is not in the confirmed list. ' +
+  'Split later into separate requests, one per clause, and copy each clause exactly as written in later, including its words and punctuation. ' +
+  'For each clause, set status to: "agreed" if a confirmed item already covers it, "change" if it modifies a confirmed item, or "new" if it is not in the confirmed list. ' +
   'For agreed and change, set matchedTo to the name of the confirmed item. Use an empty string for new. ' +
-  'Copy each clause word for word from later. Never guess. ' +
+  'Never guess. ' +
   'Output only a JSON object with one key, items, which is an array of objects with fields clause, status and matchedTo.';
 
 function sendJson(res, status, payload, extraHeaders = {}) {
