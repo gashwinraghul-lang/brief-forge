@@ -1,3 +1,4 @@
+import { checkScope } from './scopecheck.js';
 import { initShare, isViewMode, renderClientView } from './share.js';
 import { initClarify } from './clarify.js';
 import { analyzeRequest } from './api.js';
@@ -223,7 +224,7 @@ function init() {
   bindCopy('copy-client-summary-btn', formatClientSummary);
   bindCopy('copy-reply-preview-btn', formatClientSummary);
 
-  // Scope creep comparison
+    // Scope creep comparison
   document.getElementById('compare-scope-btn')?.addEventListener('click', () => {
     const laterEl = document.getElementById('scope-later-input');
     const laterText = (laterEl?.value || '').trim();
@@ -231,8 +232,7 @@ function init() {
       setStatus({ message: 'Paste a follow-up client message to check for scope creep.' });
       return;
     }
-    const result = compareScope(laterText, getState().confirmed);
-    setState({ laterText, scopeResult: result });
+    checkScope(laterText);
   });
 
   // Clear history
