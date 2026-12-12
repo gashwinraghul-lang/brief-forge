@@ -1,3 +1,4 @@
+import { initShare, isViewMode, renderClientView } from './share.js';
 import { initClarify } from './clarify.js';
 import { analyzeRequest } from './api.js';
 import {
@@ -127,8 +128,13 @@ async function flashCopied(btn, originalLabel) {
 }
 
 function init() {
+    if (isViewMode()) {
+    renderClientView();
+    return;
+  }
   loadContract();
   initClarify();
+  initShare();
   initScene(document.getElementById('bg-canvas'));
 
   const handlers = {
